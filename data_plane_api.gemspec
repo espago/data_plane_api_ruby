@@ -12,7 +12,7 @@ require_relative 'lib/data_plane_api/version'
   spec.description = 'Ruby gem which covers a limited subset of the HAProxy Data Plane API.'
   spec.homepage = 'https://github.com/espago/data_plane_api_ruby'
   spec.license = 'MIT'
-  spec.required_ruby_version = '>= 3.2.0'
+  spec.required_ruby_version = '>= 3.4.0'
 
   spec.metadata['homepage_uri'] = spec.homepage
   spec.metadata['source_code_uri'] = 'https://github.com/espago/data_plane_api_ruby'

@@ -20,7 +20,7 @@ class TestCase < ::Minitest::Test
       *class_module_path(self),
       name_of_test,
     ].map { |el| to_snakecase(el) }
-      .join('/')
+     .join('/')
   end
 
   # Returns an array containing constants under which the passed class (or instance of it) has been defined.
@@ -45,7 +45,7 @@ class TestCase < ::Minitest::Test
   # Wraps around `VCR.use_cassette` with an automatically generated cassette name using the `cassette_name` method
   #
   # @param options: options which will be passed to `VCR.use_cassette`
-  #: [R] (Hash[untyped, untyped]) { -> R } -> R
+  #: [R] (?Hash[untyped, untyped]) { -> R } -> R
   def http_cassette(options = {}, &)
     ::VCR.use_cassette(cassette_name, options, &)
   end

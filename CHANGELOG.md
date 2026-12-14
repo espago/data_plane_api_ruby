@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
+### Changed
+- Drop support for Ruby 3.2, 3.3
+- Make it work with json >= 3
+
 ## [0.2.0] - 2025-04-10
 
 ### Added

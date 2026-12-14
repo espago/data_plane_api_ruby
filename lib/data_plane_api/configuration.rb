@@ -32,7 +32,7 @@ module DataPlaneApi
     # @param global: whether this object is used as a global store of settings
     # @param basic_user: Basic Auth username.
     # @param basic_password: Basic Auth password.
-    #: (String | URI::Generic | nil, bool, bool, String?, String?, Logger?, Integer?, Configuration?) -> void
+    #: (?url: String | URI::Generic | nil, ?global: bool, ?mock: bool, ?basic_user: String?, ?basic_password: String?, ?logger: Logger?, ?timeout: Integer?, ?parent: Configuration?) -> void
     def initialize(
       url: nil,
       global: false,
@@ -135,8 +135,6 @@ module DataPlaneApi
         headers = { 'Content-Type' => 'application/json' }
 
         ::Faraday.new(url: "#{url}/v2/", headers: headers) do |f|
-          f.request :json
-          f.response :json
           f.request :authorization, :basic, basic_user, basic_password
         end
       end
@@ -148,8 +146,6 @@ module DataPlaneApi
         headers = { 'Content-Type' => 'application/json' }
 
         ::Faraday.new(url: "#{url}/v2/", headers: headers) do |f|
-          f.request :json
-          f.response :json
           f.request :basic_auth, basic_user, basic_password
         end
       end

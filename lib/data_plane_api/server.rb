@@ -6,15 +6,15 @@ require 'json'
 module DataPlaneApi
   # Wraps endpoints regarding HAProxy servers.
   module Server
-    ADMIN_STATES = T.let(::Set[:ready, :maint, :drain], T::Set[Symbol])
-    OPERATIONAL_STATES = T.let(::Set[:up, :down, :stopping], T::Set[Symbol])
+    ADMIN_STATES = ::Set[:ready, :maint, :drain] #: Set[Symbol]
+    OPERATIONAL_STATES = ::Set[:up, :down, :stopping] #: Set[Symbol]
 
     class << self
       # @param backend: Name of the backend
       # @param name: Name of the server whose settings will be returned.
       #   If `nil` then an array of settings of all servers under the passed `backend`
       #   will be returned.
-      #: (String?, String?, Configuration?) -> Faraday::Response?
+      #: (backend: String?, ?name: String?, ?config: Configuration?) -> Faraday::Response?
       def get_runtime_settings(backend:, name: nil, config: nil)
         config ||= CONFIG
         if backend.nil? || backend.empty?
@@ -23,14 +23,14 @@ module DataPlaneApi
 
         path = "services/haproxy/runtime/servers/#{name}".delete_suffix('/')
 
-        send_request(method: :get, path: path, config: config) do |req|
+        send_request(method: :get, path: path, config: config, json: true) do |req|
           req.params[:backend] = backend
         end
       end
 
       # @param backend: Name of the backend
       # @param name: Name of the server whose transient settings should be updated.
-      #: (String?, String?, Hash[top, top], Configuration?) -> Faraday::Response?
+      #: (backend: String?, name: String?, settings: Hash[top, top], ?config: Configuration?) -> Faraday::Response?
       def update_transient_settings(backend:, name:, settings:, config: nil)
         config ||= CONFIG
         if backend.nil? || backend.empty?
@@ -40,17 +40,17 @@ module DataPlaneApi
 
         path = "services/haproxy/runtime/servers/#{name}"
 
-        send_request(method: :put, path: path, config: config) do |req|
+        send_request(method: :put, path: path, config: config, json: true) do |req|
           req.params[:backend] = backend
-          req.body = settings
+          req.body = settings.to_json
         end
       end
 
       private
 
-      #: (Symbol, String | Pathname, Configuration) { (Faraday::Request) -> void } -> Faraday::Response?
-      def send_request(method:, path:, config:, &block)
-        request = T.let(nil, T.nilable(Faraday::Request))
+      #: (method: Symbol, path: String | Pathname, config: Configuration, ?json: bool) { (Faraday::Request) -> void } -> Faraday::Response?
+      def send_request(method:, path:, config:, json: false, &block)
+        request = nil #: Faraday::Request?
         conn = config.connection
         response = conn.public_send(method, path) do |req|
           block.call(req)
@@ -66,10 +66,19 @@ module DataPlaneApi
           logger: config.logger,
         )
 
+        if json && response
+          env = response.env
+          begin
+            env.body = JSON.parse(env.body)
+          rescue JSON::ParserError
+            nil
+          end
+        end
+
         response
       end
 
-      #: (String, Faraday::Request, Faraday::Response?, Logger?) -> void
+      #: (String, Faraday::Request, Faraday::Response?, logger: Logger?) -> void
       def log_communication(url, request, response, logger:)
         request_hash = {
           method:  request.http_method,
